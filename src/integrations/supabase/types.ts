@@ -95,14 +95,21 @@ export type Database = {
       }
       portfolios: {
         Row: {
+          accent_color: string | null
           address: string | null
+          bio: string | null
           business_name: string
+          company_size: string | null
           cover_image_url: string | null
           created_at: string
           description: string | null
           email: string | null
           facebook_url: string | null
+          founded_year: string | null
+          full_name: string | null
+          hero_image_url: string | null
           id: string
+          industry: string | null
           instagram_url: string | null
           is_published: boolean
           linkedin_url: string | null
@@ -116,17 +123,27 @@ export type Database = {
           twitter_url: string | null
           updated_at: string
           user_id: string
+          username: string | null
           website: string | null
+          whatsapp: string | null
+          youtube_url: string | null
         }
         Insert: {
+          accent_color?: string | null
           address?: string | null
+          bio?: string | null
           business_name: string
+          company_size?: string | null
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
           email?: string | null
           facebook_url?: string | null
+          founded_year?: string | null
+          full_name?: string | null
+          hero_image_url?: string | null
           id?: string
+          industry?: string | null
           instagram_url?: string | null
           is_published?: boolean
           linkedin_url?: string | null
@@ -140,17 +157,27 @@ export type Database = {
           twitter_url?: string | null
           updated_at?: string
           user_id: string
+          username?: string | null
           website?: string | null
+          whatsapp?: string | null
+          youtube_url?: string | null
         }
         Update: {
+          accent_color?: string | null
           address?: string | null
+          bio?: string | null
           business_name?: string
+          company_size?: string | null
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
           email?: string | null
           facebook_url?: string | null
+          founded_year?: string | null
+          full_name?: string | null
+          hero_image_url?: string | null
           id?: string
+          industry?: string | null
           instagram_url?: string | null
           is_published?: boolean
           linkedin_url?: string | null
@@ -164,7 +191,10 @@ export type Database = {
           twitter_url?: string | null
           updated_at?: string
           user_id?: string
+          username?: string | null
           website?: string | null
+          whatsapp?: string | null
+          youtube_url?: string | null
         }
         Relationships: []
       }
@@ -205,6 +235,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          features: string[] | null
           icon: string | null
           id: string
           portfolio_id: string
@@ -215,6 +246,7 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string | null
+          features?: string[] | null
           icon?: string | null
           id?: string
           portfolio_id: string
@@ -225,6 +257,7 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
+          features?: string[] | null
           icon?: string | null
           id?: string
           portfolio_id?: string

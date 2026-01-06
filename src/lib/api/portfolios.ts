@@ -12,7 +12,7 @@ export const portfolioApi = {
       .order('created_at', { ascending: false });
 
     if (error) throw new Error(error.message);
-    return data || [];
+    return (data || []) as Portfolio[];
   },
 
   // Fetch single portfolio by ID
@@ -24,7 +24,7 @@ export const portfolioApi = {
       .single();
 
     if (error) throw new Error(error.message);
-    return data;
+    return data as Portfolio;
   },
 
   // Fetch portfolio by slug with all related data
@@ -48,7 +48,7 @@ export const portfolioApi = {
       services: servicesRes.data || [],
       clients: clientsRes.data || [],
       gallery_images: galleryRes.data || [],
-    };
+    } as PortfolioData;
   },
 
   // Fetch portfolio with all related data
@@ -63,10 +63,10 @@ export const portfolioApi = {
     if (portfolioRes.error) throw new Error(portfolioRes.error.message);
 
     return {
-      portfolio: portfolioRes.data,
-      services: servicesRes.data || [],
-      clients: clientsRes.data || [],
-      galleryImages: galleryRes.data || [],
+      portfolio: portfolioRes.data as Portfolio,
+      services: (servicesRes.data || []) as Service[],
+      clients: (clientsRes.data || []) as Client[],
+      galleryImages: (galleryRes.data || []) as GalleryImage[],
     };
   },
 
@@ -79,7 +79,7 @@ export const portfolioApi = {
       .single();
 
     if (error) throw new Error(error.message);
-    return data;
+    return data as Portfolio;
   },
 
   // Update portfolio
@@ -92,7 +92,7 @@ export const portfolioApi = {
       .single();
 
     if (error) throw new Error(error.message);
-    return data;
+    return data as Portfolio;
   },
 
   // Delete portfolio
