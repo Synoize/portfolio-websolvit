@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
+import { useFullPortfolio, useSavePortfolioData, useDeleteService, useDeleteClient, useDeleteGalleryImage, useUploadImage } from '@/hooks/usePortfolios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Save, Trash2, Plus, Upload, X } from 'lucide-react';
 import type { Portfolio, Service, Client, GalleryImage } from '@/types/portfolio';
 
@@ -21,33 +20,39 @@ const generateSlug = (name: string) => {
     .replace(/(^-|-$)/g, '');
 };
 
+const defaultPortfolio: Partial<Portfolio> = {
+  business_name: '',
+  slug: '',
+  tagline: '',
+  description: '',
+  email: '',
+  phone: '',
+  address: '',
+  website: '',
+  facebook_url: '',
+  twitter_url: '',
+  instagram_url: '',
+  linkedin_url: '',
+  theme: 'modern',
+  primary_color: '248 38% 25%',
+  secondary_color: '240 4% 96%',
+  is_published: false,
+};
+
 export default function PortfolioEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const { toast } = useToast();
   const isNew = id === 'new';
 
-  const [isLoading, setIsLoading] = useState(!isNew);
-  const [isSaving, setIsSaving] = useState(false);
-  const [portfolio, setPortfolio] = useState<Partial<Portfolio>>({
-    business_name: '',
-    slug: '',
-    tagline: '',
-    description: '',
-    email: '',
-    phone: '',
-    address: '',
-    website: '',
-    facebook_url: '',
-    twitter_url: '',
-    instagram_url: '',
-    linkedin_url: '',
-    theme: 'modern',
-    primary_color: '220 90% 50%',
-    secondary_color: '220 20% 95%',
-    is_published: false,
-  });
+  const { data: fullPortfolio, isLoading } = useFullPortfolio(id);
+  const savePortfolio = useSavePortfolioData();
+  const deleteService = useDeleteService();
+  const deleteClient = useDeleteClient();
+  const deleteGalleryImage = useDeleteGalleryImage();
+  const uploadImage = useUploadImage();
+
+  const [portfolio, setPortfolio] = useState<Partial<Portfolio>>(defaultPortfolio);
   const [services, setServices] = useState<Partial<Service>[]>([]);
   const [clients, setClients] = useState<Partial<Client>[]>([]);
   const [galleryImages, setGalleryImages] = useState<Partial<GalleryImage>[]>([]);
@@ -59,56 +64,25 @@ export default function PortfolioEditor() {
   }, [user, authLoading, navigate]);
 
   useEffect(() => {
-    if (!isNew && user) {
-      fetchPortfolio();
+    if (fullPortfolio) {
+      setPortfolio(fullPortfolio.portfolio);
+      setServices(fullPortfolio.services);
+      setClients(fullPortfolio.clients);
+      setGalleryImages(fullPortfolio.galleryImages);
     }
-  }, [id, user]);
-
-  const fetchPortfolio = async () => {
-    const { data: portfolioData, error } = await supabase
-      .from('portfolios')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (error || !portfolioData) {
-      toast({ title: 'Portfolio not found', variant: 'destructive' });
-      navigate('/dashboard');
-      return;
-    }
-
-    setPortfolio(portfolioData);
-
-    // Fetch related data
-    const [servicesRes, clientsRes, galleryRes] = await Promise.all([
-      supabase.from('services').select('*').eq('portfolio_id', id).order('sort_order'),
-      supabase.from('clients').select('*').eq('portfolio_id', id).order('sort_order'),
-      supabase.from('gallery_images').select('*').eq('portfolio_id', id).order('sort_order'),
-    ]);
-
-    setServices(servicesRes.data || []);
-    setClients(clientsRes.data || []);
-    setGalleryImages(galleryRes.data || []);
-    setIsLoading(false);
-  };
+  }, [fullPortfolio]);
 
   const handleSave = async () => {
-    if (!portfolio.business_name) {
-      toast({ title: 'Business name is required', variant: 'destructive' });
-      return;
-    }
+    if (!portfolio.business_name || !user) return;
 
-    setIsSaving(true);
+    const slug = portfolio.slug || generateSlug(portfolio.business_name);
 
-    const slug = portfolio.slug || generateSlug(portfolio.business_name || '');
-    
-    let portfolioId = id;
-
-    if (isNew) {
-      const { data, error } = await supabase
-        .from('portfolios')
-        .insert({
-          business_name: portfolio.business_name || '',
+    savePortfolio.mutate(
+      {
+        isNew,
+        portfolioId: id,
+        portfolio: {
+          business_name: portfolio.business_name,
           slug,
           tagline: portfolio.tagline,
           description: portfolio.description,
@@ -126,180 +100,60 @@ export default function PortfolioEditor() {
           primary_color: portfolio.primary_color,
           secondary_color: portfolio.secondary_color,
           is_published: portfolio.is_published || false,
-          user_id: user?.id || '',
-        })
-        .select()
-        .single();
-
-      if (error) {
-        toast({ title: 'Failed to create portfolio', description: error.message, variant: 'destructive' });
-        setIsSaving(false);
-        return;
-      }
-      portfolioId = data.id;
-    } else {
-      const { error } = await supabase
-        .from('portfolios')
-        .update({
-          business_name: portfolio.business_name || '',
-          slug,
-          tagline: portfolio.tagline,
-          description: portfolio.description,
-          logo_url: portfolio.logo_url,
-          cover_image_url: portfolio.cover_image_url,
-          email: portfolio.email,
-          phone: portfolio.phone,
-          address: portfolio.address,
-          website: portfolio.website,
-          facebook_url: portfolio.facebook_url,
-          twitter_url: portfolio.twitter_url,
-          instagram_url: portfolio.instagram_url,
-          linkedin_url: portfolio.linkedin_url,
-          theme: portfolio.theme || 'modern',
-          primary_color: portfolio.primary_color,
-          secondary_color: portfolio.secondary_color,
-          is_published: portfolio.is_published || false,
-        })
-        .eq('id', id!);
-
-      if (error) {
-        toast({ title: 'Failed to update portfolio', description: error.message, variant: 'destructive' });
-        setIsSaving(false);
-        return;
-      }
-    }
-
-    // Save services
-    for (const service of services) {
-      if (service.id) {
-        await supabase.from('services').update({
-          title: service.title || '',
-          description: service.description,
-          price: service.price,
-          icon: service.icon,
-          sort_order: service.sort_order || 0,
-        }).eq('id', service.id);
-      } else if (service.title) {
-        await supabase.from('services').insert({
-          portfolio_id: portfolioId!,
-          title: service.title,
-          description: service.description,
-          price: service.price,
-          icon: service.icon,
-          sort_order: service.sort_order || 0,
-        });
-      }
-    }
-
-    // Save clients
-    for (const client of clients) {
-      if (client.id) {
-        await supabase.from('clients').update({
-          name: client.name || '',
-          logo_url: client.logo_url,
-          website_url: client.website_url,
-          testimonial: client.testimonial,
-          sort_order: client.sort_order || 0,
-        }).eq('id', client.id);
-      } else if (client.name) {
-        await supabase.from('clients').insert({
-          portfolio_id: portfolioId!,
-          name: client.name,
-          logo_url: client.logo_url,
-          website_url: client.website_url,
-          testimonial: client.testimonial,
-          sort_order: client.sort_order || 0,
-        });
-      }
-    }
-
-    // Save gallery
-    for (const image of galleryImages) {
-      if (image.id) {
-        await supabase.from('gallery_images').update({
-          image_url: image.image_url || '',
-          title: image.title,
-          description: image.description,
-          sort_order: image.sort_order || 0,
-        }).eq('id', image.id);
-      } else if (image.image_url) {
-        await supabase.from('gallery_images').insert({
-          portfolio_id: portfolioId!,
-          image_url: image.image_url,
-          title: image.title,
-          description: image.description,
-          sort_order: image.sort_order || 0,
-        });
-      }
-    }
-
-    toast({ title: isNew ? 'Portfolio created!' : 'Portfolio saved!' });
-    setIsSaving(false);
-    navigate('/dashboard');
+          user_id: user.id,
+        },
+        services,
+        clients,
+        galleryImages,
+      },
+      { onSuccess: () => navigate('/dashboard') }
+    );
   };
 
-  const uploadImage = async (file: File, folder: string) => {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${user?.id}/${folder}/${Date.now()}.${fileExt}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from('portfolio-images')
-      .upload(fileName, file);
-
-    if (uploadError) {
-      toast({ title: 'Upload failed', variant: 'destructive' });
-      return null;
-    }
-
-    const { data } = supabase.storage.from('portfolio-images').getPublicUrl(fileName);
-    return data.publicUrl;
+  const handleImageUpload = async (file: File, folder: string) => {
+    if (!user) return null;
+    return uploadImage.mutateAsync({ userId: user.id, file, folder });
   };
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = await uploadImage(file, 'logos');
+    const url = await handleImageUpload(file, 'logos');
     if (url) setPortfolio({ ...portfolio, logo_url: url });
   };
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = await uploadImage(file, 'covers');
+    const url = await handleImageUpload(file, 'covers');
     if (url) setPortfolio({ ...portfolio, cover_image_url: url });
   };
 
   const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = await uploadImage(file, 'gallery');
+    const url = await handleImageUpload(file, 'gallery');
     if (url) {
       setGalleryImages([...galleryImages, { image_url: url, sort_order: galleryImages.length }]);
     }
   };
 
   const removeService = async (index: number, serviceId?: string) => {
-    if (serviceId) {
-      await supabase.from('services').delete().eq('id', serviceId);
-    }
+    if (serviceId) deleteService.mutate(serviceId);
     setServices(services.filter((_, i) => i !== index));
   };
 
   const removeClient = async (index: number, clientId?: string) => {
-    if (clientId) {
-      await supabase.from('clients').delete().eq('id', clientId);
-    }
+    if (clientId) deleteClient.mutate(clientId);
     setClients(clients.filter((_, i) => i !== index));
   };
 
   const removeGalleryImage = async (index: number, imageId?: string) => {
-    if (imageId) {
-      await supabase.from('gallery_images').delete().eq('id', imageId);
-    }
+    if (imageId) deleteGalleryImage.mutate(imageId);
     setGalleryImages(galleryImages.filter((_, i) => i !== index));
   };
 
-  if (authLoading || isLoading) {
+  if (authLoading || (!isNew && isLoading)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="animate-pulse text-muted-foreground">Loading...</div>
@@ -332,9 +186,9 @@ export default function PortfolioEditor() {
               />
               <Label className="text-sm">Published</Label>
             </div>
-            <Button onClick={handleSave} disabled={isSaving}>
+            <Button onClick={handleSave} disabled={savePortfolio.isPending}>
               <Save className="mr-2 h-4 w-4" />
-              {isSaving ? 'Saving...' : 'Save'}
+              {savePortfolio.isPending ? 'Saving...' : 'Save'}
             </Button>
           </div>
         </div>
