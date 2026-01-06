@@ -47,7 +47,7 @@ export default function PortfolioDownload() {
       services: servicesRes.data || [],
       clients: clientsRes.data || [],
       gallery_images: galleryRes.data || [],
-    });
+    } as PortfolioData);
     setIsLoading(false);
   };
 
