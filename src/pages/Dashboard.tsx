@@ -1,20 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/integrations/supabase/client';
+import { usePortfolios, useDeletePortfolio } from '@/hooks/usePortfolios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, ExternalLink, Edit, Trash2, Eye, LogOut, Briefcase, Copy } from 'lucide-react';
-import type { Portfolio } from '@/types/portfolio';
+import { Plus, Edit, Trash2, Eye, LogOut, Briefcase, Copy, ExternalLink } from 'lucide-react';
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user, signOut, loading } = useAuth();
   const { toast } = useToast();
-  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  
+  const { data: portfolios = [], isLoading } = usePortfolios(user?.id);
+  const deletePortfolio = useDeletePortfolio();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -22,46 +22,9 @@ export default function Dashboard() {
     }
   }, [user, loading, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchPortfolios();
-    }
-  }, [user]);
-
-  const fetchPortfolios = async () => {
-    const { data, error } = await supabase
-      .from('portfolios')
-      .select('*')
-      .eq('user_id', user?.id)
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to load portfolios',
-        variant: 'destructive',
-      });
-    } else {
-      setPortfolios(data || []);
-    }
-    setIsLoading(false);
-  };
-
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this portfolio?')) return;
-
-    const { error } = await supabase.from('portfolios').delete().eq('id', id);
-
-    if (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to delete portfolio',
-        variant: 'destructive',
-      });
-    } else {
-      toast({ title: 'Portfolio deleted' });
-      fetchPortfolios();
-    }
+    deletePortfolio.mutate(id);
   };
 
   const copyShareLink = (slug: string) => {
@@ -182,7 +145,12 @@ export default function Dashboard() {
                       <ExternalLink className="mr-1 h-3 w-3" />
                       Export
                     </Button>
-                    <Button size="sm" variant="destructive" onClick={() => handleDelete(portfolio.id)}>
+                    <Button 
+                      size="sm" 
+                      variant="destructive" 
+                      onClick={() => handleDelete(portfolio.id)}
+                      disabled={deletePortfolio.isPending}
+                    >
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>

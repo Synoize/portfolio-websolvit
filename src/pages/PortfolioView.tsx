@@ -1,47 +1,11 @@
-import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { usePortfolioBySlug } from '@/hooks/usePortfolios';
 import { Button } from '@/components/ui/button';
 import { Mail, Phone, MapPin, Globe, Facebook, Twitter, Instagram, Linkedin, ArrowRight } from 'lucide-react';
-import type { PortfolioData } from '@/types/portfolio';
 
 export default function PortfolioView() {
   const { slug } = useParams();
-  const [portfolio, setPortfolio] = useState<PortfolioData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchPortfolio();
-  }, [slug]);
-
-  const fetchPortfolio = async () => {
-    const { data: portfolioData, error: portfolioError } = await supabase
-      .from('portfolios')
-      .select('*')
-      .eq('slug', slug)
-      .single();
-
-    if (portfolioError || !portfolioData) {
-      setError('Portfolio not found');
-      setIsLoading(false);
-      return;
-    }
-
-    const [servicesRes, clientsRes, galleryRes] = await Promise.all([
-      supabase.from('services').select('*').eq('portfolio_id', portfolioData.id).order('sort_order'),
-      supabase.from('clients').select('*').eq('portfolio_id', portfolioData.id).order('sort_order'),
-      supabase.from('gallery_images').select('*').eq('portfolio_id', portfolioData.id).order('sort_order'),
-    ]);
-
-    setPortfolio({
-      ...portfolioData,
-      services: servicesRes.data || [],
-      clients: clientsRes.data || [],
-      gallery_images: galleryRes.data || [],
-    });
-    setIsLoading(false);
-  };
+  const { data: portfolio, isLoading, error } = usePortfolioBySlug(slug);
 
   if (isLoading) {
     return (
