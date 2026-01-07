@@ -126,20 +126,21 @@ export function useSavePortfolioData() {
       clients: Partial<Client>[];
       galleryImages: Partial<GalleryImage>[];
     }) => {
-      let id = portfolioId;
+      let id: string;
 
-      if (isNew) {
+      if (isNew || !portfolioId || portfolioId === 'new') {
         const created = await portfolioApi.create(portfolio as Omit<Portfolio, 'id' | 'created_at' | 'updated_at'>);
         id = created.id;
       } else {
-        await portfolioApi.update(id!, portfolio);
+        id = portfolioId;
+        await portfolioApi.update(id, portfolio);
       }
 
       // Save related data in parallel
       await Promise.all([
-        servicesApi.upsert(id!, services),
-        clientsApi.upsert(id!, clients),
-        galleryApi.upsert(id!, galleryImages),
+        servicesApi.upsert(id, services),
+        clientsApi.upsert(id, clients),
+        galleryApi.upsert(id, galleryImages),
       ]);
 
       return id;
