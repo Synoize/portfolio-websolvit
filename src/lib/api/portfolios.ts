@@ -114,6 +114,7 @@ export const servicesApi = {
         description: service.description,
         price: service.price,
         icon: service.icon,
+        features: service.features,
         sort_order: service.sort_order || 0,
       }).eq('id', service.id!).then(res => { if (res.error) throw res.error; })
     );
@@ -126,6 +127,7 @@ export const servicesApi = {
             description: s.description,
             price: s.price,
             icon: s.icon,
+            features: s.features,
             sort_order: s.sort_order || 0,
           }))
         ).then(res => { if (res.error) throw res.error; })
