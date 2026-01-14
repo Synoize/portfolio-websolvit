@@ -11,6 +11,7 @@ import PortfolioEditor from "./pages/PortfolioEditor";
 import PortfolioView from "./pages/PortfolioView";
 import PortfolioDownload from "./pages/PortfolioDownload";
 import NotFound from "./pages/NotFound";
+import Admin from "./pages/Admin";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/portfolio/new" element={<PortfolioEditor />} />
             <Route path="/portfolio/:id/edit" element={<PortfolioEditor />} />
             <Route path="/portfolio/:id/download" element={<PortfolioDownload />} />
