@@ -8,7 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Briefcase, Mail, Lock, User, Phone, AtSign } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
+import { app } from '@/assets/assets';
 
 const signUpSchema = z.object({
   username: z.string().min(3, 'Username must be at least 3 characters').max(30, 'Username too long').regex(/^[a-zA-Z0-9_]+$/, 'Only letters, numbers, and underscores'),
@@ -28,6 +30,9 @@ export default function Auth() {
   const { user, signUp, signIn, loading } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [showSignInPassword, setShowSignInPassword] = useState(false);
+  const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+
 
   const [signUpData, setSignUpData] = useState({
     username: '',
@@ -134,10 +139,9 @@ export default function Auth() {
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-primary">
-            <Briefcase className="h-7 w-7 text-primary-foreground" />
+          <div className="flex items-center justify-center">
+            <img src={app.logo} alt={app.name} className='h-10' />
           </div>
-          <h1 className="font-display text-3xl font-bold text-foreground">PortfolioGen</h1>
           <p className="mt-2 text-muted-foreground">Create stunning business portfolios</p>
         </div>
 
@@ -152,7 +156,7 @@ export default function Auth() {
 
             <CardContent>
               <TabsContent value="signin" className="mt-0">
-                <CardTitle className="text-xl">Welcome back</CardTitle>
+                <CardTitle className="text-xl font-sans">Welcome back</CardTitle>
                 <CardDescription className="mb-6">Sign in to manage your portfolios</CardDescription>
 
                 <form onSubmit={handleSignIn} className="space-y-4">
@@ -176,26 +180,39 @@ export default function Auth() {
                     <Label htmlFor="signin-password">Password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
                       <Input
                         id="signin-password"
-                        type="password"
+                        type={showSignInPassword ? 'text' : 'password'}
                         placeholder="••••••••"
-                        className="pl-10"
+                        className="pl-10 pr-10"
                         value={signInData.password}
-                        onChange={(e) => setSignInData({ ...signInData, password: e.target.value })}
+                        onChange={(e) =>
+                          setSignInData({ ...signInData, password: e.target.value })
+                        }
                         required
                       />
+
+                      <button
+                        type="button"
+                        onClick={() => setShowSignInPassword(!showSignInPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        {showSignInPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
                     </div>
                   </div>
 
                   <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? 'Signing in...' : 'Sign In'}
+                    {isLoading ? (
+                      <span className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"></span>
+                    ) : 'Sign In'}
                   </Button>
                 </form>
               </TabsContent>
 
               <TabsContent value="signup" className="mt-0">
-                <CardTitle className="text-xl">Create account</CardTitle>
+                <CardTitle className="text-xl font-sans">Create account</CardTitle>
                 <CardDescription className="mb-6">Get started with your portfolio</CardDescription>
 
                 <form onSubmit={handleSignUp} className="space-y-4">
@@ -267,20 +284,34 @@ export default function Auth() {
                     <Label htmlFor="password">Password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
                       <Input
                         id="password"
-                        type="password"
+                        type={showSignUpPassword ? 'text' : 'password'}
                         placeholder="••••••••"
-                        className="pl-10"
+                        className="pl-10 pr-10"
                         value={signUpData.password}
-                        onChange={(e) => setSignUpData({ ...signUpData, password: e.target.value })}
+                        onChange={(e) =>
+                          setSignUpData({ ...signUpData, password: e.target.value })
+                        }
                         required
                       />
+
+                      <button
+                        type="button"
+                        onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        {showSignUpPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
                     </div>
                   </div>
 
+
                   <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? 'Creating account...' : 'Create Account'}
+                    {isLoading ? (
+                      <span className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"></span>
+                    ) : 'Create Account'}
                   </Button>
                 </form>
               </TabsContent>

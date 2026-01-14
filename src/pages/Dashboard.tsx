@@ -7,12 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Eye, LogOut, Briefcase, Copy, ExternalLink } from 'lucide-react';
+import { app } from '@/assets/assets';
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user, signOut, loading } = useAuth();
   const { toast } = useToast();
-  
+
   const { data: portfolios = [], isLoading } = usePortfolios(user?.id);
   const deletePortfolio = useDeletePortfolio();
 
@@ -41,7 +42,12 @@ export default function Dashboard() {
   if (loading || isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <img
+          src={app.icon}
+          alt={app.name}
+          className="w-32"
+          style={{ animation: "zoomInOut 1.5s infinite ease-in-out" }}
+        />
       </div>
     );
   }
@@ -52,11 +58,11 @@ export default function Dashboard() {
       <header className="border-b border-border bg-background">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-              <Briefcase className="h-5 w-5 text-primary-foreground" />
+            <div className="flex items-center justify-center">
+              <img src={app.icon} alt={app.name} className='h-10' />
             </div>
             <div>
-              <h1 className="font-display text-xl font-bold">PortfolioGen</h1>
+              <h1 className="font-sans text-xl font-bold">{app.name}</h1>
               <p className="text-sm text-muted-foreground">Dashboard</p>
             </div>
           </div>
@@ -71,12 +77,12 @@ export default function Dashboard() {
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-2xl font-bold text-foreground">Your Portfolios</h2>
+            <h2 className="font-sans text-2xl font-bold text-foreground">Your Portfolios</h2>
             <p className="text-muted-foreground">Create and manage your business portfolios</p>
           </div>
           <Button onClick={() => navigate('/portfolio/new')}>
             <Plus className="mr-2 h-4 w-4" />
-            Create Portfolio
+           <span className='hidden md:block'>Create Portfolio</span> 
           </Button>
         </div>
 
@@ -86,7 +92,7 @@ export default function Dashboard() {
               <div className="mb-4 rounded-full bg-secondary p-4">
                 <Briefcase className="h-8 w-8 text-muted-foreground" />
               </div>
-              <h3 className="mb-2 font-display text-xl font-semibold">No portfolios yet</h3>
+              <h3 className="mb-2 font-sans text-xl font-semibold">No portfolios yet</h3>
               <p className="mb-6 text-center text-muted-foreground">
                 Create your first portfolio to showcase your business
               </p>
@@ -97,7 +103,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {portfolios.map((portfolio) => (
               <Card key={portfolio.id} className="group overflow-hidden transition-shadow hover:shadow-lg">
                 <div className="aspect-video bg-secondary relative">
@@ -119,7 +125,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <CardHeader className="pb-2">
-                  <CardTitle className="line-clamp-1">{portfolio.business_name}</CardTitle>
+                  <CardTitle className="line-clamp-1 font-sans">{portfolio.business_name}</CardTitle>
                   <CardDescription className="line-clamp-2">
                     {portfolio.tagline || 'No tagline set'}
                   </CardDescription>
@@ -145,9 +151,9 @@ export default function Dashboard() {
                       <ExternalLink className="mr-1 h-3 w-3" />
                       Export
                     </Button>
-                    <Button 
-                      size="sm" 
-                      variant="destructive" 
+                    <Button
+                      size="sm"
+                      variant="destructive"
                       onClick={() => handleDelete(portfolio.id)}
                       disabled={deletePortfolio.isPending}
                     >

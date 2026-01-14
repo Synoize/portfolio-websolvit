@@ -1,8 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&family=Patrick+Hand+SC&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Protest+Revolution&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&family=Protest+Revolution&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 /* Design System - Named colors for dynamic management */
 @layer base {
@@ -14,7 +15,7 @@
     --secondary-gray: #F5F5F7;
     --accent-teal: #2AA198;
     --accent-gold: #B58900;
-    
+
     /* Neutral Colors */
     --neutral-white: #FFFFFF;
     --neutral-black: #1A1A2E;
@@ -26,7 +27,7 @@
     --neutral-gray-600: #495057;
     --neutral-gray-700: #343A40;
     --neutral-gray-800: #212529;
-    
+
     /* Semantic Colors */
     --success-green: #28A745;
     --warning-yellow: #FFC107;
@@ -43,8 +44,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 20% 15%;
 
-    /* Primary - Deep Purple/Blue */
-    --primary: 248 38% 25%;
+    /* Primary – Deep Red */
+    --primary: 4 65% 39%;
     --primary-foreground: 0 0% 100%;
 
     /* Secondary - Light Gray */
@@ -150,11 +151,16 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: "Open Sans", 'Inter', system-ui, sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Protest Revolution", 'Inter', system-ui, sans-serif;
   }
 }
 
@@ -177,16 +183,40 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes zoomInOut {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
 }

@@ -20,6 +20,7 @@ CREATE TABLE public.portfolios (
   description TEXT,
   logo_url TEXT,
   cover_image_url TEXT,
+  access_key: TEXT,
   email TEXT,
   phone TEXT,
   address TEXT,

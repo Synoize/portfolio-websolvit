@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Save, Trash2, Plus, Upload, X, Copy, ExternalLink, Eye, User, Building2, Package, Image, Link, Palette } from 'lucide-react';
 import type { Portfolio, Service, Client, GalleryImage, ThemeType } from '@/types/portfolio';
 import { THEMES } from '@/types/portfolio';
+import { app } from '@/assets/assets';
 
 const generateSlug = (name: string) => {
   return name
@@ -31,6 +32,7 @@ const defaultPortfolio: Partial<Portfolio> = {
   bio: '',
   email: '',
   phone: '',
+  access_key: '',
   address: '',
   website: '',
   facebook_url: '',
@@ -104,6 +106,7 @@ export default function PortfolioEditor() {
           bio: portfolio.bio,
           email: portfolio.email,
           phone: portfolio.phone,
+          access_key: portfolio.access_key,
           address: portfolio.address,
           website: portfolio.website,
           facebook_url: portfolio.facebook_url,
@@ -201,7 +204,12 @@ export default function PortfolioEditor() {
   if (authLoading || (!isNew && isLoading)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <img
+          src={app.icon}
+          alt={app.name}
+          className="w-32"
+          style={{ animation: "zoomInOut 1.5s infinite ease-in-out" }}
+        />
       </div>
     );
   }
@@ -218,7 +226,7 @@ export default function PortfolioEditor() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h1 className="font-display text-lg font-bold">Portfolio Generator</h1>
+              <h1 className="font-sans text-lg font-bold">{app.name}</h1>
               <p className="text-xs text-muted-foreground">Welcome, {portfolio.full_name || user?.email}</p>
             </div>
           </div>
@@ -227,23 +235,20 @@ export default function PortfolioEditor() {
               <Eye className="mr-2 h-4 w-4" />
               Preview
             </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate('/auth')}>
-              Sign Out
-            </Button>
           </div>
         </div>
       </header>
 
       <main className="container mx-auto px-4 py-6">
         {/* Portfolio Link Banner */}
-        <div className="mb-6 rounded-xl overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(var(--destructive)) 0%, hsl(var(--primary)) 100%)' }}>
+        <div className="mb-6 rounded-xl overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(var(--destructive)) 0%, hsl(var(--primary)) 80%)' }}>
           <div className="p-6">
             <div className="flex items-center justify-between mb-2">
               <div>
-                <h2 className="text-lg font-semibold text-white">Your Portfolio Link</h2>
+                <h2 className="text-lg font-semibold text-white font-sans">Your Portfolio Link</h2>
                 <p className="text-sm text-white/80">Share your portfolio with the world</p>
               </div>
-              <Button 
+              <Button
                 variant={portfolio.is_published ? "secondary" : "default"}
                 size="sm"
                 onClick={() => setPortfolio({ ...portfolio, is_published: !portfolio.is_published })}
@@ -296,7 +301,7 @@ export default function PortfolioEditor() {
           <TabsContent value="personal">
             <Card>
               <CardHeader>
-                <CardTitle>Personal Information</CardTitle>
+                <CardTitle className='font-sans'>Personal Information</CardTitle>
                 <CardDescription>Your basic contact details and hero image</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -358,6 +363,19 @@ export default function PortfolioEditor() {
                         placeholder="+1 234 567 8900"
                       />
                     </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="access_key">Web3Forms ACCESS KEY</Label>
+                      <Input
+                        id="access_key"
+                        value={portfolio.access_key || ''}
+                        onChange={(e) => setPortfolio({ ...portfolio, access_key: e.target.value })}
+                        placeholder="0baff82e-x6dd-4387-u7cd-afd515d78eba"
+                      />
+                    </div>
+                    <div className="flex flex-col justify-end items-start text-sm text-start space-y-2">
+                      <p>Click here, to generate YOUR_ACCESS_KEY</p>
+                      <a target='__blank' href='https://app.web3forms.com/forms' className='text-primary'>https://app.web3forms.com/onboarding/setup?key={`${portfolio.access_key || 'YOUR_ACCESS_KEY_HERE'}`}</a>
+                    </div>
                     <div className="space-y-2 md:col-span-2">
                       <Label htmlFor="slug">Custom URL Slug</Label>
                       <div className="flex items-center gap-2">
@@ -390,7 +408,7 @@ export default function PortfolioEditor() {
           <TabsContent value="business">
             <Card>
               <CardHeader>
-                <CardTitle>Business Information</CardTitle>
+                <CardTitle className='font-sans'>Business Information</CardTitle>
                 <CardDescription>Details about your business or company</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -508,7 +526,7 @@ export default function PortfolioEditor() {
 
                 {/* Clients Section */}
                 <div className="pt-6 border-t">
-                  <h3 className="font-semibold mb-4">Clients & Testimonials</h3>
+                  <h3 className="font-semibold mb-4 font-sans">Clients & Testimonials</h3>
                   <div className="space-y-4">
                     {clients.map((client, index) => (
                       <div key={index} className="flex gap-4 items-start p-4 border rounded-lg">
@@ -557,7 +575,7 @@ export default function PortfolioEditor() {
           <TabsContent value="products">
             <Card>
               <CardHeader>
-                <CardTitle>Products & Services</CardTitle>
+                <CardTitle className='font-sans'>Products & Services</CardTitle>
                 <CardDescription>What do you offer?</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -638,7 +656,7 @@ export default function PortfolioEditor() {
           <TabsContent value="gallery">
             <Card>
               <CardHeader>
-                <CardTitle>Image Gallery</CardTitle>
+                <CardTitle className='font-sans'>Image Gallery</CardTitle>
                 <CardDescription>Upload images to showcase your work</CardDescription>
               </CardHeader>
               <CardContent>
@@ -674,7 +692,7 @@ export default function PortfolioEditor() {
           <TabsContent value="links">
             <Card>
               <CardHeader>
-                <CardTitle>Social Links & Website</CardTitle>
+                <CardTitle className='font-sans'>Social Links & Website</CardTitle>
                 <CardDescription>Connect your social profiles</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -751,7 +769,7 @@ export default function PortfolioEditor() {
           <TabsContent value="theme">
             <Card>
               <CardHeader>
-                <CardTitle>Choose Your Theme</CardTitle>
+                <CardTitle className='font-sans'>Choose Your Theme</CardTitle>
                 <CardDescription>Select a theme that matches your brand</CardDescription>
               </CardHeader>
               <CardContent>
@@ -760,16 +778,15 @@ export default function PortfolioEditor() {
                     <div
                       key={theme.id}
                       onClick={() => selectTheme(theme.id)}
-                      className={`p-4 border-2 rounded-xl cursor-pointer transition-all hover:shadow-md ${
-                        portfolio.theme === theme.id ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/50'
-                      }`}
+                      className={`p-4 border-2 rounded-xl cursor-pointer transition-all hover:shadow-md ${portfolio.theme === theme.id ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/50'
+                        }`}
                     >
                       <div className="aspect-video rounded-lg mb-3 overflow-hidden flex">
                         <div className="w-1/2 h-full" style={{ backgroundColor: `hsl(${theme.colors.primary})` }} />
                         <div className="w-1/4 h-full" style={{ backgroundColor: `hsl(${theme.colors.secondary})` }} />
                         <div className="w-1/4 h-full" style={{ backgroundColor: `hsl(${theme.colors.accent})` }} />
                       </div>
-                      <h3 className="font-semibold text-sm">{theme.name}</h3>
+                      <h3 className="font-semibold font-sans text-sm">{theme.name}</h3>
                       <p className="text-xs text-muted-foreground">{theme.description}</p>
                       {portfolio.theme === theme.id && (
                         <Badge className="mt-2" variant="default">Selected</Badge>
@@ -786,7 +803,9 @@ export default function PortfolioEditor() {
         <div className="sticky bottom-4 mt-6 flex justify-end">
           <Button size="lg" onClick={handleSave} disabled={savePortfolio.isPending} className="shadow-lg">
             <Save className="mr-2 h-5 w-5" />
-            {savePortfolio.isPending ? 'Saving...' : 'Save Changes'}
+            {savePortfolio.isPending ? (
+              <span className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"></span>
+            ) : 'Save Changes'}
           </Button>
         </div>
       </main>

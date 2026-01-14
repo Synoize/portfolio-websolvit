@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Download, FileCode, FileText } from 'lucide-react';
 import type { PortfolioData } from '@/types/portfolio';
+import { app } from '@/assets/assets';
 
 export default function PortfolioDownload() {
   const { id } = useParams();
@@ -53,7 +54,7 @@ export default function PortfolioDownload() {
 
   const generateHTML = () => {
     if (!portfolio) return '';
-    
+
     const servicesHTML = portfolio.services.length > 0 ? `
     <section class="services" id="services">
       <div class="container">
@@ -164,7 +165,7 @@ export default function PortfolioDownload() {
   const generateCSS = () => {
     const primary = portfolio?.primary_color || '220 90% 50%';
     const secondary = portfolio?.secondary_color || '220 20% 95%';
-    
+
     return `/* ${portfolio?.business_name} - Portfolio Styles */
 :root {
   --primary: hsl(${primary});
@@ -486,14 +487,19 @@ console.log('Portfolio loaded successfully!');`;
 
   const downloadAll = () => {
     downloadFile(generateHTML(), 'index.html', 'text/html');
-    setTimeout(() => downloadFile(generateCSS(), 'styles.css', 'text/css'), 100);
-    setTimeout(() => downloadFile(generateJS(), 'script.js', 'text/javascript'), 200);
+    setTimeout(() => downloadFile(generateCSS(), 'styles.css', 'text/css'), 1000);
+    setTimeout(() => downloadFile(generateJS(), 'script.js', 'text/javascript'), 2000);
   };
 
   if (authLoading || isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <img
+          src={app.icon}
+          alt={app.name}
+          className="w-32"
+          style={{ animation: "zoomInOut 1.5s infinite ease-in-out" }}
+        />
       </div>
     );
   }
@@ -506,7 +512,7 @@ console.log('Portfolio loaded successfully!');`;
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="font-display text-xl font-bold">Download Portfolio</h1>
+            <h1 className="font-sans text-xl font-bold">Download Portfolio</h1>
             <p className="text-sm text-muted-foreground">{portfolio?.business_name}</p>
           </div>
         </div>
@@ -516,7 +522,7 @@ console.log('Portfolio loaded successfully!');`;
         <div className="max-w-2xl mx-auto space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Export Your Portfolio</CardTitle>
+              <CardTitle className='font-sans'>Export Your Portfolio</CardTitle>
               <CardDescription>
                 Download your portfolio as static HTML, CSS, and JavaScript files that you can host anywhere.
               </CardDescription>
@@ -526,7 +532,7 @@ console.log('Portfolio loaded successfully!');`;
                 <Download className="mr-2 h-5 w-5" />
                 Download All Files
               </Button>
-              
+
               <div className="grid gap-4 md:grid-cols-3">
                 <Button variant="outline" onClick={() => downloadFile(generateHTML(), 'index.html', 'text/html')}>
                   <FileText className="mr-2 h-4 w-4" />
@@ -546,7 +552,7 @@ console.log('Portfolio loaded successfully!');`;
 
           <Card>
             <CardHeader>
-              <CardTitle>Hosting Instructions</CardTitle>
+              <CardTitle className='font-sans'>Hosting Instructions</CardTitle>
             </CardHeader>
             <CardContent className="prose prose-sm max-w-none text-muted-foreground">
               <ol className="space-y-2">
